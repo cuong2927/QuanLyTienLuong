@@ -155,12 +155,30 @@ public:
         bacKN = n.bacKN;
     }
     ~NhanVienKyThuat() {}
+    double tongLuong () const
+	 {
+    	double temp = (luongCB / 26) * soNgayCong ;
+    	return temp + soSP * 150000 + bacKN * 500000;
+	}
     void nhap()
     {
+        NhanVien :: nhap();
+    	cin.ignore();
+    	cout << "Nhap chuyen nganh :";
+    	getline (cin,chuyenNganh);
+    	cout << "Nhap so san pham hoan thanh :";
+    	cin >> soSP;
+    	cout << "Nhap bac ky nang :";
+    	cin >> bacKN;
     }
 
     void xuat() const
-    {
+    {	
+	    NhanVien :: xuat();
+    	cout << "\n Chuyen nganh :" << chuyenNganh;
+    	cout << "\n So san pham :" << soSP;
+    	cout << "\n Bac ky nang :" << bacKN;
+    	cout << "\n Luong :" << tongLuong() << endl;
     }
 
     int loai() const { return 2; }
