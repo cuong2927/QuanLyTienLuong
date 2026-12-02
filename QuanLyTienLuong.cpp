@@ -1,6 +1,75 @@
 #include <iostream>
 #include <string>
+#include <sstream>
+#include <iomanip>
+#include <cstdlib>
+#include <cmath>
 using namespace std;
+
+string docDong(string nhac)
+{
+    string s;
+    cout << nhac;
+    if (!getline(cin, s))
+        exit(0);
+    return s;
+}
+
+int docSoNguyen(string nhac, int min, int max = 1000000)
+{
+    while (true)
+    {
+        stringstream ss(docDong(nhac));
+        int x;
+        if ((ss >> x) && (ss >> ws).eof() && x >= min && x <= max)
+            return x;
+        cout << "  Sai! hay nhap lai " << endl;
+    }
+}
+
+double docSoThuc(string nhac, double min)
+{
+    while (true)
+    {
+        stringstream ss(docDong(nhac));
+        double x;
+        if ((ss >> x) && (ss >> ws).eof() && x >= min)
+            return x;
+        cout << "  Sai! Hay nhap mot so >= " << min << ".\n";
+    }
+}
+
+string docChuoi(string nhac)
+{
+    while (true)
+    {
+        string s = docDong(nhac);
+        if (!s.empty())
+            return s;
+        cout << " Sai hay nhap lai! \n";
+    }
+}
+
+string docMa(string nhac)
+{
+    while (true)
+    {
+        string s = docDong(nhac);
+        if (!s.empty() && s.find(' ') == string::npos)
+            return s;
+        cout << "  Sai! Ma khong duoc rong va khong co dau cach.\n";
+    }
+}
+
+string dinhDangTien(double soTien)
+{
+    string s = to_string(llround(soTien));
+    int dem = 0;
+    for (int i = (int)s.size() - 1; i > 0; i--)
+        if (++dem % 3 == 0)
+            s.insert(i, ".");
+    return s + " VND";
+}
 
 class NhanVien
 {
@@ -43,28 +112,21 @@ public:
     virtual ~NhanVien() {}
     virtual void nhap()
     {
-        cin.ignore();
-        cout << "Nhap ho ten :";
-        getline(cin, HoTen);
-        cout << "Nhap ma nhan vien :";
-        getline(cin, maNV);
-        cout << "Nhap nam sinh :";
-        cin >> namSinh;
-        cout << "Nhap ngay vao lam :";
-        cin >> ngayVL;
-        cout << "Nhap so ngay cong :";
-        cin >> soNgayCong;
-        cout << "Nhap luong co ban :";
-        cin >> luongCB;
+        HoTen = docChuoi("Nhap ho ten :");
+        maNV = docMa("Nhap ma nhan vien :");
+        namSinh = docSoNguyen("Nhap nam sinh :", 1900, 2026);
+        ngayVL = docSoNguyen("Nhap ngay vao lam :", 0);
+        soNgayCong = docSoNguyen("Nhap so ngay cong :", 0);
+        luongCB = docSoThuc("Nhap luong co ban :", 0);
     }
     virtual void xuat() const
     {
-        cout << "\n Ho ten :" << HoTen;
+        cout << " Ho ten :" << HoTen;
         cout << "\n Ma nhan vien : " << maNV;
         cout << "\n Nam sinh :" << namSinh;
         cout << "\n Ngay vao lam :" << ngayVL;
         cout << "\n So ngay cong :" << soNgayCong;
-        cout << "\n Luong :" << luongCB << endl;
+        cout << "\n Luong :" << dinhDangTien(luongCB) << endl;
     }
     virtual int loai() const = 0;
     virtual double tongLuong() const = 0;
@@ -79,17 +141,12 @@ protected:
 
     void nhapRieng()
     {
-        cout << "Nhap he so chuc vu: ";
-        cin >> heSoCV;
-        cout << "Nhap so gio lam them: ";
-        cin >> gioLamThem;
-        cin.ignore();
-        cout << "Nhap phong ban cua nhan vien: ";
-        getline(cin, phongBan);
+        heSoCV = docSoThuc("Nhap he so chuc vu: ", 0);
+        gioLamThem = docSoThuc("Nhap so gio lam them: ", 0);
+        phongBan = docChuoi("Nhap phong ban cua nhan vien: ");
     }
     void xuatRieng() const
     {
-        cout << " ---[ Nhan vien van phong ]---" << endl;
         cout << "Phong ban: " << phongBan << " | He so chuc vu: " << heSoCV << " | Gio lam them: " << gioLamThem << endl;
     }
 
@@ -160,18 +217,13 @@ protected:
 
     void nhapRieng()
     {
-        cout << "Nhap so san pham hoan thanh:  ";
-        cin >> soSP;
-        cout << "Nhap so bac kinh nghiem: ";
-        cin >> bacKN;
-        cin.ignore();
-        cout << "Nhap chuyen nganh: ";
-        getline(cin, chuyenNganh);
+        soSP = docSoNguyen("Nhap so san pham hoan thanh:  ", 0);
+        bacKN = docSoNguyen("Nhap so bac kinh nghiem: ", 0, 100);
+        chuyenNganh = docChuoi("Nhap chuyen nganh: ");
     }
 
     void xuatRieng() const
     {
-        cout << "---[ Nhan vien ky thuat ]---\n";
         cout << " Chuyen nganh: " << chuyenNganh << " | So san pham hoan thanh: " << soSP << " | Bac kinh nghiem: " << bacKN << endl;
     }
 
@@ -373,10 +425,7 @@ public:
 
     void nhap()
     {
-        cout << "So nhan vien can nhap: ";
-        cin >> n;
-        if (n < 0)
-            n = 0;
+        n = docSoNguyen("So nhan vien can nhap: ", 1);
         delete[] ds;
         ds = (n > 0) ? new NhanVienVanPhong[n] : nullptr;
         nhapds(ds, n);
@@ -389,9 +438,7 @@ public:
 
     void timNV()
     {
-        string ma;
-        cout << "Nhap ma nhan vien can tim: ";
-        getline(cin >> ws, ma);
+        string ma = docMa("Nhap ma nhan vien can tim: ");
         int pos = timKiemTheoMa(ds, n, ma);
         if (pos != -1)
         {
@@ -405,23 +452,20 @@ public:
 
     void demNhanVien()
     {
-        string t;
-        cout << "Nhap phong ban cua nhan vien: ";
-        getline(cin >> ws, t);
+        string t = docChuoi("Nhap phong ban cua nhan vien: ");
         cout << "So nhan vien khong thuoc phong ban " << t << " la: " << demPB(ds, n, t) << endl;
     }
 
     void chenNV()
     {
-        int pos;
-        cout << "Nhap vi tri can chen: ";
-        cin >> pos;
+
+        int pos = docSoNguyen("Nhap vi tri can chen: ", 0);
         chen(ds, n, pos);
     }
 
     void tong()
     {
-        cout << "Luong cua toan bo nhan vien la " << tongLuongNV(ds, n) << endl;
+        cout << "Luong cua toan bo nhan vien la " << dinhDangTien(tongLuongNV(ds, n)) << endl;
     }
 
     void SapXep()
@@ -475,12 +519,20 @@ public:
         if (soLuong == sucChua)
             resize();
         a[soLuong++] = b;
-        cout << "Them thanh cong !\n";
     }
     void hienThi() const
     {
         for (int i = 0; i < soLuong; i++)
         {
+            cout << "\n------- NHAN VIEN THU " << i + 1 << " -------\n";
+            cout << "[";
+            if (a[i]->loai() == 1)
+                cout << "Nhan vien van phong]\n";
+            else if (a[i]->loai() == 2)
+                cout << "Nhan vien ky thuat]\n";
+            else if (a[i]->loai() == 3)
+                cout << "Ky su quan ly]\n";
+
             a[i]->xuat();
         }
     }
@@ -570,17 +622,21 @@ void menuNhanSu()
     int chon;
     do
     {
-        cout << "========== MENU PHONG NHAN SU ==========" << endl;
-        cout << "1. Nhap danh sach nhan vien van phong" << endl;
-        cout << "2. Xuat danh sach nhan vien van phong" << endl;
-        cout << "3. Tim nhan vien theo ma" << endl;
-        cout << "4. Dem nhan vien khong thuoc phong ban nhap tu ban phim" << endl;
-        cout << "5. Chen nhan vien vao vi tri k" << endl;
-        cout << "6. Tinh tong luong nhan vien" << endl;
-        cout << "7. Sap xep theo luong giam dan (bang luong xep theo ho ten)" << endl;
-        cout << "0. Quay lai menu chinh" << endl;
-        cout << "Nhap lua chon: ";
-        cin >> chon;
+        cout << "+====================================================================+\n";
+        cout << "|                   *** MENU PHONG NHAN SU ***                       |\n";
+        cout << "+====================================================================+\n";
+        cout << "| 1. Nhap danh sach nhan vien van phong                              |\n";
+        cout << "| 2. Xuat danh sach nhan vien van phong                              |\n";
+        cout << "| 3. Tim nhan vien theo ma                                           |\n";
+        cout << "| 4. Dem nhan vien khong thuoc phong ban nhap tu ban phim            |\n";
+        cout << "| 5. Chen nhan vien vao vi tri k                                     |\n";
+        cout << "| 6. Tinh tong luong nhan vien                                       |\n";
+        cout << "| 7. Sap xep theo luong giam dan (bang luong xep theo ho ten)        |\n";
+        cout << "+--------------------------------------------------------------------+\n";
+        cout << "| 0. Quay lai menu chinh                                             |\n";
+        cout << "+====================================================================+\n";
+
+        chon = docSoNguyen("Nhap lua chon: ", 0, 7);
 
         switch (chon)
         {
@@ -594,7 +650,6 @@ void menuNhanSu()
             a.timNV();
             break;
         case 4:
-            cin.ignore();
             a.demNhanVien();
             break;
         case 5:
@@ -635,25 +690,26 @@ void menuDS()
     int chon;
     do
     {
-        cout << "========== MENU QUAN LY DANH SACH NHAN VIEN ==========" << endl;
-        cout << "1. Them nhan vien (NhanVienVanPhong / NhanVienKyThuat / KySuQuanLy)" << endl;
-        cout << "2. Hien thi danh sach" << endl;
-        cout << "3. Tinh tong luong cua cac nhan vien" << endl;
-        cout << "4. Tim nhan vien co luong nho nhat" << endl;
-        cout << "5. Dem so luong nhan vien theo loai (1: VP, 2: KT, 3: KSQL)" << endl;
-        cout << "6. Tinh trung binh luong theo loai (1: VP, 2: KT, 3: KSQL)" << endl;
-        cout << "7. Sap xep danh sach nhan vien theo luong giam dan" << endl;
-        cout << "8. Thoat" << endl;
-        cout << "Nhap lua chon: ";
-        cin >> chon;
+        cout << "+========================================================+\n";
+        cout << "|        *** MENU QUAN LY DANH SACH NHAN VIEN ***        |\n";
+        cout << "+========================================================+\n";
+        cout << "| 1. Them nhan vien                                      |\n";
+        cout << "| 2. Hien thi danh sach                                  |\n";
+        cout << "| 3. Tinh tong luong cua cac nhan vien                   |\n";
+        cout << "| 4. Tim nhan vien co luong nho nhat                     |\n";
+        cout << "| 5. Dem so luong nhan vien theo loai                    |\n";
+        cout << "| 6. Tinh trung binh luong theo loai                     |\n";
+        cout << "| 7. Sap xep danh sach nhan vien theo luong giam dan     |\n";
+        cout << "+--------------------------------------------------------+\n";
+        cout << "| 0. Thoat                                               |\n";
+        cout << "+========================================================+\n";
+        chon = docSoNguyen("Nhap lua chon: ", 0, 7);
 
         switch (chon)
         {
         case 1:
         {
-            int loaiNV;
-            cout << "Chon loai (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ";
-            cin >> loaiNV;
+            int loaiNV = docSoNguyen("Chon loai (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ", 1, 3);
             NhanVien *nv = nullptr;
             if (loaiNV == 1)
                 nv = new NhanVienVanPhong();
@@ -674,7 +730,7 @@ void menuDS()
             ds.hienThi();
             break;
         case 3:
-            cout << "Tong luong cua tat ca nhan vien: " << ds.tongLuong() << endl;
+            cout << "Tong luong cua tat ca nhan vien: " << dinhDangTien(ds.tongLuong()) << endl;
             break;
         case 4:
         {
@@ -688,17 +744,13 @@ void menuDS()
         }
         case 5:
         {
-            int loaiNV;
-            cout << "Nhap loai nhan vien (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ";
-            cin >> loaiNV;
+            int loaiNV = docSoNguyen("Chon loai (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ", 1, 3);
             cout << "So luong nhan vien loai " << loaiNV << " la: " << ds.dem(loaiNV) << endl;
             break;
         }
         case 6:
         {
-            int loaiNV;
-            cout << "Nhap loai nhan vien (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ";
-            cin >> loaiNV;
+            int loaiNV = docSoNguyen("Chon loai (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ", 1, 3);
             cout << "Trung binh luong loai " << loaiNV << " la: " << ds.trungBinhLuong(loaiNV) << endl;
             break;
         }
@@ -706,26 +758,28 @@ void menuDS()
             ds.sapXep();
             cout << "Da sap xep danh sach giam dan theo luong!" << endl;
             break;
-        case 8:
+        case 0:
             cout << "Thoat menu quan ly danh sach." << endl;
             break;
         default:
             cout << "Lua chon khong hop le!" << endl;
         }
-    } while (chon != 8);
+    } while (chon != 0);
 }
 
 int main()
 {
+    cout.precision(0);
+    cout << fixed;
     int chon;
     do
     {
-        cout << "================ CHUONG TRINH QUAN LY TIEN LUONG ================" << endl;
-        cout << "1. Cau 8a - Quan ly Phong Nhan Su" << endl;
-        cout << "2. Cau 8b - Quan ly Danh Sach da hinh (3 loai nhan vien)" << endl;
-        cout << "0. Thoat chuong trinh" << endl;
-        cout << "Chon chuc nang: ";
-        cin >> chon;
+        cout << "+================ CHUONG TRINH QUAN LY TIEN LUONG ===============+\n";
+        cout << "|1. Cau 8a - Quan ly Phong Nhan Su                               |\n";
+        cout << "|2. Cau 8b - Quan ly Danh Sach da hinh (3 loai nhan vien)        |\n";
+        cout << "|0. Thoat chuong trinh                                           |\n";
+        cout << "+================================================================+\n";
+        chon = docSoNguyen("Chon chuc nang: ", 0, 2);
 
         switch (chon)
         {
