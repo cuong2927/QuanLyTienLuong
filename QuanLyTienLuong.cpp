@@ -163,6 +163,12 @@ public:
 
     ~NhanVienVanPhong() {}
 
+    double tongLuong() const
+    {
+        double temp = (luongCB / 26) * soNgayCong * heSoCV;
+        return temp + gioLamThem * 50000;
+    }
+
     void nhap() override
     {
         NhanVien::nhap();
@@ -173,12 +179,7 @@ public:
     {
         NhanVien::xuat();
         NhanVienVanPhong::xuatRieng();
-    }
-
-    double tongLuong() const
-    {
-        double temp = (luongCB / 26) * soNgayCong * heSoCV;
-        return temp + gioLamThem * 50000;
+        cout << " -Tien luong: " << dinhDangTien(tongLuong()) << endl;
     }
 
     friend bool operator==(const string &ma, const NhanVienVanPhong &nv)
@@ -259,6 +260,7 @@ public:
     {
         NhanVien::xuat();
         NhanVienKyThuat::xuatRieng();
+        cout << " -Tien luong: " << dinhDangTien(tongLuong()) << endl;
     }
 
     int loai() const { return 2; }
@@ -282,8 +284,11 @@ public:
     void xuat() const override
     {
         NhanVien::xuat();
+        cout << "[Nhan vien van phong]\n";
         NhanVienVanPhong::xuatRieng();
+        cout << "[Nhan vien ky thuat]\n";
         NhanVienKyThuat::xuatRieng();
+        cout << " -Tien luong: " << dinhDangTien(tongLuong()) << endl;
     }
     double tongLuong() const
     {
