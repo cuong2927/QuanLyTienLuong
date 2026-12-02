@@ -64,7 +64,7 @@ public:
         cout << "\n Nam sinh :" << namSinh;
         cout << "\n Ngay vao lam :" << ngayVL;
         cout << "\n So ngay cong :" << soNgayCong;
-        cout << "\n Luong :" << luongCB;
+        cout << "\n Luong :" << luongCB<<endl;
     }
     virtual int loai() const = 0;
     virtual double tongLuong() const = 0;
@@ -75,7 +75,18 @@ class NhanVienVanPhong : virtual public NhanVien
 protected:
     string phongBan;
     double heSoCV;
-    double gioLamThem;
+    double gioLamThem; 
+    
+    void nhapRieng() { 
+    	cout<<"Nhap he so chuc vu: ";cin>>heSoCV; 
+		cout<<"Nhap so gio lam them: ";cin>>gioLamThem; 
+		cin.ignore(); 
+		cout<<"Nhap phong ban cua nhan vien: ";getline(cin, phongBan);  
+	} 
+	void xuatRieng() const{ 
+		cout<<" ---[ Nhan vien van phong ]---"<<endl; 
+		cout<<"Phong ban: "<<phongBan<<" | He so chuc vu: "<<heSoCV<<" | Gio lam them: "<<gioLamThem<<endl;
+	}
 
 public:
     NhanVienVanPhong()
@@ -90,12 +101,16 @@ public:
 
     ~NhanVienVanPhong() {}
 
-    void nhap()
-    {
+    void nhap() override
+    { 
+    	NhanVien::nhap(); 
+    	NhanVienVanPhong::nhapRieng();
     }
 
-    void xuat() const
-    {
+    void xuat() const override
+    { 
+    	NhanVien::xuat(); 
+    	NhanVienVanPhong::xuatRieng();
     }
 
     double tongLuong() const
@@ -104,9 +119,9 @@ public:
         return temp + gioLamThem * 50000;
     }
 
-    bool operator==(const NhanVienVanPhong &nv)
+    friend bool operator==(const string &ma,const NhanVienVanPhong &nv)
     {
-        return this->maNV == nv.maNV;
+        return ma == nv.maNV;
     }
 
     friend bool operator!=(string ma, const NhanVienVanPhong &nv)
@@ -137,6 +152,18 @@ protected:
     string chuyenNganh;
     int soSP;
     int bacKN;
+    
+    void nhapRieng() { 
+    	cout<<"Nhap so san pham hoan thanh:  ";cin>>soSP; 
+    	cout<<"Nhap so bac kinh nghiem: ";cin>>bacKN; 
+    	cin.ignore(); 
+    	cout<<"Nhap chuyen nganh: ";getline(cin, chuyenNganh); 
+	} 
+	
+	void xuatRieng() const {  
+		cout<<"---[ Nhan vien ky thuat ]---\n";
+		cout<<" Chuyen nganh: "<<chuyenNganh<<" | So san pham hoan thanh: "<<soSP<<" | Bac kinh nghiem: "<<bacKN<<endl;
+	}
 
 public:
     NhanVienKyThuat()
@@ -160,25 +187,16 @@ public:
         double temp = (luongCB / 26) * soNgayCong ;
     	return temp + soSP * 150000 + bacKN * 500000;
 	}
-    void nhap()
+    void nhap() override
     {
     	NhanVien :: nhap();
-    	cin.ignore();
-    	cout << "Nhap chuyen nganh :";
-    	getline (cin,chuyenNganh);
-    	cout << "Nhap so san pham hoan thanh :";
-    	cin >> soSP;
-    	cout << "Nhap bac ky nang :";
-    	cin >> bacKN;
+    	NhanVienKyThuat::nhapRieng();
     }
 
-    void xuat() const
+    void xuat() const override
     {
     	NhanVien :: xuat();
-    	cout << "\n Chuyen nganh :" << chuyenNganh;
-    	cout << "\n So san pham :" << soSP;
-    	cout << "\n Bac ky nang :" << bacKN;
-    	cout << "\n Luong :" << tongLuong() << endl;
+    	NhanVienKyThuat::xuatRieng();
     }
 
     int loai() const { return 2; }
@@ -193,12 +211,24 @@ public:
     KySuQuanLy(KySuQuanLy &b) : NhanVien(b), NhanVienVanPhong(b), NhanVienKyThuat(b) {}
     ~KySuQuanLy() {}
 
-    void nhap()
-    {
+    void nhap() override
+    { 
+    	NhanVien::nhap(); 
+		NhanVienVanPhong::nhapRieng();
+    	NhanVienKyThuat::nhapRieng();
+    		
     }
-    void xuat() const
-    {
-    }
+    void xuat() const override
+    { 
+    	NhanVien::xuat(); 
+    	NhanVienVanPhong::xuatRieng();
+    	NhanVienKyThuat::xuatRieng();
+    	
+    } 
+    double tongLuong() const { 
+    	double temp = (luongCB / 26) * soNgayCong * heSoCV;
+    	return temp + soSP * 100000.0 + 3000000.0;
+	}
     int loai() const { return 3; }
 };
 
@@ -211,7 +241,7 @@ void hoanDoi(T &a, T &b)
     b = temp;
 }
 template <class T>
-void nhapds(T a[], int &n)
+void nhapds(T a[], int n)
 {
     for (int i = 0; i < n; i++)
     {
@@ -220,7 +250,7 @@ void nhapds(T a[], int &n)
     }
 }
 template <class T>
-void inds(T a[], int n)
+void inds(T a[], int &n)
 {
     for (int i = 0; i < n; i++)
     {
@@ -235,7 +265,7 @@ int timKiemTheoMa(T a[], int n, const string &ma)
     int pos = -1;
     for (int i = 0; i < n; i++)
     {
-        if (a[i] == ma)
+        if (ma == a[i])
         {
             pos = i;
             break;
@@ -257,16 +287,30 @@ int demPB(T a[], int n, string pb)
 }
 
 template <class T>
-void chen(T a[], int &n, int &vitri)
+void chen(T *&a, int &n, int vitri)
 {
+    if (vitri < 0 || vitri > n)
+    {
+        cout << "Vi tri chen khong hop le!\n";
+        return;
+    }
+
     T x;
     x.nhap();
 
-    for (int i = n; i > vitri; i--)
+    T *moi = new T[n + 1];
+    for (int i = 0; i < vitri; i++)
     {
-        a[i] = a[i - 1];
+        moi[i] = a[i];
     }
-    a[vitri] = x;
+    moi[vitri] = x;
+    for (int i = vitri; i < n; i++)
+    {
+        moi[i + 1] = a[i];
+    }
+
+    delete[] a;
+    a = moi;
     n++;
 }
 
@@ -309,23 +353,26 @@ private:
     int n;
 
 public:
-    PhongNhanSu() : ds(0), n(0) {}
+    PhongNhanSu() : ds(nullptr), n(0) {}
     ~PhongNhanSu()
     {
         delete[] ds;
     }
 
+    PhongNhanSu(const PhongNhanSu &) = delete;
+    PhongNhanSu &operator=(const PhongNhanSu &) = delete;
+
     void nhap()
     {
-        int n;
         cout << "So nhan vien can nhap: ";
         cin >> n;
-        cin.ignore();
+        if (n < 0) n = 0;
         delete[] ds;
-        ds = new NhanVienVanPhong[n + 1];
+        ds = (n > 0) ? new NhanVienVanPhong[n] : nullptr;
         nhapds(ds, n);
     }
-    void xuat() const
+
+    void xuat()
     {
         inds(ds, n);
     }
@@ -333,14 +380,16 @@ public:
     void timNV()
     {
         string ma;
-
         cout << "Nhap ma nhan vien can tim: ";
-        cin.ignore();
-        getline(cin, ma);
+        getline(cin >> ws, ma);
         int pos = timKiemTheoMa(ds, n, ma);
         if (pos != -1)
         {
             ds[pos].xuat();
+        }
+        else
+        {
+            cout << "Khong tim thay nhan vien co ma: " << ma << endl;
         }
     }
 
@@ -348,8 +397,8 @@ public:
     {
         string t;
         cout << "Nhap phong ban cua nhan vien: ";
-        getline(cin, t);
-        cout << "So phong ban khong thuoc phong ban " << t << " co " << demPB(ds, n, t) << endl;
+        getline(cin >> ws, t);
+        cout << "So nhan vien khong thuoc phong ban " << t << " la: " << demPB(ds, n, t) << endl;
     }
 
     void chenNV()
@@ -364,6 +413,7 @@ public:
     {
         cout << "Luong cua toan bo nhan vien la " << tongLuongNV(ds, n) << endl;
     }
+
     void SapXep()
     {
         sapXep(ds, n);
@@ -506,17 +556,120 @@ public:
 // cau 8
 void menuNhanSu()
 {
-    PhongNhanSu a;
+    PhongNhanSu a; 
+    int chon; 
+    while(true) { 
+    	cout<<"+-------Menu Phong Nhan Su-------+\n"; 
+    	cout<<"|1.Nhan thong tin nhan vien      |\n"; 
+    	cout<<"|2.In thong tin nhan vien        |\n"; 
+    	cout<<"|3.Tim nhan vien theo ma         |\n"; 
+    	cout<<"|4.Dem nhan vien khong phong ban |\n"; 
+    	cout<<"|5.Chen nhan vien vao vi tri     |\n"; 
+    	cout<<"|6.Sap xep nhan vien giam dan    |\n"; 
+		cout<<"|7.Tong tien luong cua nhan vien |\n";  
+    	cout<<"|0.Thoat                         |\n"; 
+    	cout<<"+--------------------------------+\n"; 
+    	cout<<"Nhap lua chon: ";cin>>chon; 
+    	
+    	if(chon==1) { 
+    		a.nhap() ; 
+		} 
+		else if(chon==2) a.xuat(); 
+		else if(chon==3) a.timNV();
+		else if(chon==4) a.demNhanVien(); 
+		else if(chon==5) a.chenNV(); 
+		else if(chon==6) a.SapXep();  
+		else if(chon==7) a.tong();
+		else if(chon==0) { 
+			cout<<"Thoat thanh cong!\n"; 
+			break;
+		}
+    	
+	}
 }
 
-void menuDS()
+void menuNhanVien()
 {
-    DanhSach<NhanVien *> ds;
+    DanhSach<NhanVien *> ds; 
+    int c; 
+    while(true) { 
+    	cout<<"+-------Menu Phong Nhan Su-------+\n"; 
+    	cout<<"|1.Them nhan vien                |\n"; 
+    	cout<<"|2.In thong tin nhan vien        |\n"; 
+    	cout<<"|3.Tong tien luong cac nhan vien |\n"; 
+    	cout<<"|4.Nhan vien co luong thap nhat  |\n"; 
+    	cout<<"|5.Dem nhan vien duoc nhap       |\n"; 
+    	cout<<"|6.Trung binh luong cua nhan vien|\n"; 
+		cout<<"|7.Sap xep nhan vien giam dan    |\n";  
+    	cout<<"|0.Thoat                         |\n"; 
+    	cout<<"+--------------------------------+\n"; 
+    	cout<<"Nhap lua chon: ";cin>>c;   
+    	
+    	if(c==1) { 
+    		NhanVien *a = nullptr; 
+    		int chose; 
+    		cout<<"Chon nhan vien van them (1. Nhan vien van phong - 2. Nhan vien ky thuat - 3.Ky su quan ly): ";cin>>chose;  
+    		if(chose == 1 ) { 
+    			a= new NhanVienVanPhong(); 
+			} 
+			else if(chose == 2) { 
+				a= new NhanVienKyThuat(); 
+			} 
+			else if(chose == 3 ) { 
+				a= new KySuQuanLy();
+			}  
+			a->nhap();
+			ds.them(a);	
+		} 
+		else if(c==2) { 
+			ds.hienThi(); 
+		}  
+		else if(c==3) {  
+			int l;
+			cout<<"Nhap loai nhan vien (1. Nhan vien van phong - 2. Nhan vien ky thuat - 3.Ky su quan ly): ";cin>>l;
+			cout<<"Trung binh luong cua nhan vien la: "<<ds.trungBinhLuong(l)<<endl;
+		} 
+		else if(c== 4) { 
+			auto x = ds.luongNhoNhat(); 
+			x->xuat();
+		} 
+		else if(c == 5) { 
+			int l;
+			cout<<"Nhap loai nhan vien (1. Nhan vien van phong - 2. Nhan vien ky thuat - 3.Ky su quan ly): ";cin>>l; 
+			cout<<"So nhan vien theo loai da nhap co trong danh sach la: "<<ds.dem(l)<<endl;
+		} 
+		else if(c==6) { 
+			int l;
+			cout<<"Nhap loai nhan vien (1. Nhan vien van phong - 2. Nhan vien ky thuat - 3.Ky su quan ly): ";cin>>l;
+			cout<<"Trung binh tien luong nhan vien theo loai co trong danh sach la: "<<ds.trungBinhLuong(l)<<endl;
+		} 
+		else if(c==7) { 
+			ds.sapXep();
+		} 
+		else if(c==0) { 
+			cout<<"Da thoat chuong trinh \n"; 
+			break;
+		}
+		
+	}
+    
 }
 
 int main()
 {
-    cout << "Hello world" << endl;
+    int c2; 
+	while(true) { 
+		cout<<"\n---------Menu quan ly----------\n"; 
+		cout<<" 1.Phong nhan su                 \n"; 
+		cout<<" 2.Quan ly nhan vien             \n"; 
+		cout<<" 0.Thoat                         \n"; 
+		cout<<"----------------------------------- \n"; 
+		cout<<"Nhap lua chon: ";cin>>c2; 
+		if(c2 == 1 ) menuNhanSu(); 
+		else if(c2 == 2) menuNhanVien(); 
+		else if(c2 == 0) break; 
+	} 
+
 
     return 0;
 }
