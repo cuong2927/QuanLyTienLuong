@@ -507,16 +507,181 @@ public:
 void menuNhanSu()
 {
     PhongNhanSu a;
+	int chon;
+    do
+    {
+        cout << "========== MENU PHONG NHAN SU ==========" << endl;
+        cout << "1. Nhap danh sach nhan vien van phong" << endl;
+        cout << "2. Xuat danh sach nhan vien van phong" << endl;
+        cout << "3. Tim nhan vien theo ma" << endl;
+        cout << "4. Dem nhan vien khong thuoc phong ban nhap tu ban phim" << endl;
+        cout << "5. Chen nhan vien vao vi tri k" << endl;
+        cout << "6. Tinh tong luong nhan vien" << endl;
+        cout << "7. Sap xep theo luong giam dan (bang luong xep theo ho ten)" << endl;
+        cout << "0. Quay lai menu chinh" << endl;
+        cout << "Nhap lua chon: ";
+        cin >> chon;
+
+        switch (chon)
+        {
+        case 1:
+            a.nhap();
+            break;
+        case 2:
+            a.xuat();
+            break;
+        case 3:
+            a.timNV();
+            break;
+        case 4:
+            cin.ignore();
+            a.demNhanVien();
+            break;
+        case 5:
+            a.chenNV();
+            break;
+        case 6:
+            a.tong();
+            break;
+        case 7:
+            a.SapXep();
+            cout << "Da sap xep xong!" << endl;
+            break;
+        case 0:
+            break;
+        default:
+            cout << "Lua chon khong hop le!" << endl;
+        }
+    } while (chon != 0);
 }
 
 void menuDS()
 {
     DanhSach<NhanVien *> ds;
+	NhanVien *nv1 = new NhanVienVanPhong("Nguyen Van An", "NV01", 1995, 2020, 24, 10000000, "Nhan su", 1.2, 5);
+    NhanVien *nv2 = new NhanVienVanPhong("Tran Thi Binh", "NV02", 1998, 2021, 26, 10000000, "Ke toan", 1.1, 3);
+    NhanVien *nv3 = new NhanVienKyThuat("Le Van Cuong", "NV03", 1994, 2019, 25, 11000000, "Co khi", 12, 3);
+    NhanVien *nv4 = new NhanVienKyThuat("Pham Minh Duc", "NV04", 1999, 2022, 22, 11000000, "Dien tu", 8, 2);
+    NhanVien *nv5 = new KySuQuanLy("Hoang Thi Hoa", "NV05", 1991, 2018, 26, 15000000, "Ky thuat", 1.5, 4, "Tu dong hoa", 10, 4);
+    NhanVien *nv6 = new KySuQuanLy("Do Quang Khai", "NV06", 1992, 2018, 25, 15000000, "San xuat", 1.4, 2, "Co dien tu", 15, 4);
+
+    ds.them(nv1);
+    ds.them(nv2);
+    ds.them(nv3);
+    ds.them(nv4);
+    ds.them(nv5);
+    ds.them(nv6);
+
+    int chon;
+    do
+    {
+        cout << "========== MENU QUAN LY DANH SACH NHAN VIEN ==========" << endl;
+        cout << "1. Them nhan vien (NhanVienVanPhong / NhanVienKyThuat / KySuQuanLy)" << endl;
+        cout << "2. Hien thi danh sach" << endl;
+        cout << "3. Tinh tong luong cua cac nhan vien" << endl;
+        cout << "4. Tim nhan vien co luong nho nhat" << endl;
+        cout << "5. Dem so luong nhan vien theo loai (1: VP, 2: KT, 3: KSQL)" << endl;
+        cout << "6. Tinh trung binh luong theo loai (1: VP, 2: KT, 3: KSQL)" << endl;
+        cout << "7. Sap xep danh sach nhan vien theo luong giam dan" << endl;
+        cout << "8. Thoat" << endl;
+        cout << "Nhap lua chon: ";
+        cin >> chon;
+
+        switch (chon)
+        {
+        case 1:
+        {
+            int loaiNV;
+            cout << "Chon loai (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ";
+            cin >> loaiNV;
+            NhanVien *nv = nullptr;
+            if (loaiNV == 1)
+                nv = new NhanVienVanPhong();
+            else if (loaiNV == 2)
+                nv = new NhanVienKyThuat();
+            else if (loaiNV == 3)
+                nv = new KySuQuanLy();
+            else
+            {
+                cout << "Loai khong hop le!" << endl;
+                break;
+            }
+            nv->nhap();
+            ds.them(nv);
+            break;
+        }
+        case 2:
+            ds.hienThi();
+            break;
+        case 3:
+            cout << "Tong luong cua tat ca nhan vien: " << ds.tongLuong() << endl;
+            break;
+        case 4:
+        {
+            NhanVien *minNV = ds.luongNhoNhat();
+            if (minNV != nullptr)
+            {
+                cout << "Nhan vien co luong nho nhat:" << endl;
+                minNV->xuat();
+            }
+            break;
+        }
+        case 5:
+        {
+            int loaiNV;
+            cout << "Nhap loai nhan vien (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ";
+            cin >> loaiNV;
+            cout << "So luong nhan vien loai " << loaiNV << " la: " << ds.dem(loaiNV) << endl;
+            break;
+        }
+        case 6:
+        {
+            int loaiNV;
+            cout << "Nhap loai nhan vien (1: NhanVienVanPhong, 2: NhanVienKyThuat, 3: KySuQuanLy): ";
+            cin >> loaiNV;
+            cout << "Trung binh luong loai " << loaiNV << " la: " << ds.trungBinhLuong(loaiNV) << endl;
+            break;
+        }
+        case 7:
+            ds.sapXep();
+            cout << "Da sap xep danh sach giam dan theo luong!" << endl;
+            break;
+        case 8:
+            cout << "Thoat menu quan ly danh sach." << endl;
+            break;
+        default:
+            cout << "Lua chon khong hop le!" << endl;
+        }
+	} while (chon != 8);
 }
 
 int main()
 {
-    cout << "Hello world" << endl;
+  int chon;
+    do
+    {
+        cout << "================ CHUONG TRINH QUAN LY TIEN LUONG ================" << endl;
+        cout << "1. Cau 8a - Quan ly Phong Nhan Su" << endl;
+        cout << "2. Cau 8b - Quan ly Danh Sach da hinh (3 loai nhan vien)" << endl;
+        cout << "0. Thoat chuong trinh" << endl;
+        cout << "Chon chuc nang: ";
+        cin >> chon;
+
+        switch (chon)
+        {
+        case 1:
+            menuNhanSu();
+            break;
+        case 2:
+            menuDS();
+            break;
+        case 0:
+            cout << "Ket thuc chuong trinh!" << endl;
+            break;
+        default:
+            cout << "Lua chon khong hop le!" << endl;
+        }
+    } while (chon != 0);
 
     return 0;
 }
