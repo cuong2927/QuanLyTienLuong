@@ -160,7 +160,10 @@ public:
 
     NhanVienVanPhong(string ht, string ma, int ns, int nvl, int nc, double luong, string pb, double hs, double gio)
         : NhanVien(ht, ma, ns, nvl, nc, luong), phongBan(pb), heSoCV(hs), gioLamThem(gio) {}
-
+        
+    NhanVienVanPhong (const NhanVienVanPhong & n)
+	    :NhanVien(n) , phongBan (n.phongBan) , heSoCV (n.heSoCV) , gioLamThem(n.gioLamThem) {} 
+	    
     ~NhanVienVanPhong() {}
 
     double tongLuong() const
@@ -239,12 +242,10 @@ public:
         : NhanVien(ht, ma, ns, nvl, nc, luong), chuyenNganh(cn), soSP(sp), bacKN(kn) {}
 
     NhanVienKyThuat(const NhanVienKyThuat &n)
-    {
-        chuyenNganh = n.chuyenNganh;
-        soSP = n.soSP;
-        bacKN = n.bacKN;
-    }
+        : NhanVien (n), chuyenNganh (n.chuyenNganh) , soSP(n.soSP) , bacKN (n.bacKN) {}
+        
     ~NhanVienKyThuat() {}
+    
     double tongLuong() const
     {
         double temp = (luongCB / 26) * soNgayCong;
@@ -272,7 +273,9 @@ public:
     KySuQuanLy() {}
     KySuQuanLy(string ht, string ma, int ns, int nvl, int nc, double luong, string pb, double hs, double gio, string cn, int sp, int kn)
         : NhanVien(ht, ma, ns, nvl, nc, luong), NhanVienVanPhong(ht, ma, ns, nvl, nc, luong, pb, hs, gio), NhanVienKyThuat(ht, ma, ns, nvl, nc, luong, cn, sp, kn) {}
-    KySuQuanLy(KySuQuanLy &b) : NhanVien(b), NhanVienVanPhong(b), NhanVienKyThuat(b) {}
+   
+    KySuQuanLy(const KySuQuanLy &b) : NhanVien(b), NhanVienVanPhong(b), NhanVienKyThuat(b) {}
+    
     ~KySuQuanLy() {}
 
     void nhap() override
@@ -399,7 +402,7 @@ void sapXep(T a[], int n)
         int index = i;
         for (int j = i + 1; j < n; j++)
         {
-            if (a[index] > a[j])
+            if (a[j] > a[index])
             {
                 index = j;
             }
@@ -498,7 +501,7 @@ private:
     }
 
 public:
-    DanhSach(int sc = 10) : sucChua(sc), soLuong(0)
+    DanhSach(int sc = 10) : soLuong(0) , sucChua(sc)
     {
         a = new T[sucChua];
     }
@@ -554,6 +557,8 @@ public:
 
     T luongNhoNhat()
     {
+    	if(soLuong == 0)
+    	return nullptr ;
         int min_index = 0;
         for (int i = 1; i < soLuong; i++)
         {
@@ -598,7 +603,7 @@ public:
             int min_index = i;
             for (int j = i + 1; j < soLuong; j++)
             {
-                if (a[min_index]->tongLuong() < a[i]->tongLuong())
+                if (a[min_index]->tongLuong() < a[j]->tongLuong())
                 {
                     min_index = j;
                 }
