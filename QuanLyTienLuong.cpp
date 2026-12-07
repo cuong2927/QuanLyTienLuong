@@ -129,7 +129,7 @@ public:
         cout << "\n Luong :" << dinhDangTien(luongCB) << endl;
     }
     virtual int loai() const = 0;
-    virtual double tongLuong() const = 0;
+    virtual double tinhLuong() const = 0;
 };
 
 class NhanVienVanPhong : virtual public NhanVien
@@ -166,7 +166,7 @@ public:
 
     ~NhanVienVanPhong() {}
 
-    double tongLuong() const override
+    double tinhLuong() const override
     {
         double temp = (luongCB / 26) * soNgayCong * heSoCV;
         return temp + gioLamThem * 50000;
@@ -182,7 +182,7 @@ public:
     {
         NhanVien::xuat();
         NhanVienVanPhong::xuatRieng();
-        cout << " -Tien luong: " << dinhDangTien(tongLuong()) << endl;
+        cout << " -Tien luong: " << dinhDangTien(tinhLuong()) << endl;
     }
 
     friend bool operator==(const string &ma, const NhanVienVanPhong &nv)
@@ -197,16 +197,16 @@ public:
 
     friend bool operator>(const NhanVienVanPhong &nv1, const NhanVienVanPhong &nv2)
     {
-        if (nv1.tongLuong() == nv2.tongLuong())
+        if (nv1.tinhLuong() == nv2.tinhLuong())
         {
             return nv1.HoTen > nv2.HoTen;
         }
-        return nv1.tongLuong() > nv2.tongLuong();
+        return nv1.tinhLuong() > nv2.tinhLuong();
     }
 
     friend double operator+(double &tongT, const NhanVienVanPhong &nv)
     {
-        return tongT + nv.tongLuong();
+        return tongT + nv.tinhLuong();
     }
 
     int loai() const { return 1; }
@@ -246,7 +246,7 @@ public:
 
     ~NhanVienKyThuat() {}
 
-    double tongLuong() const override
+    double tinhLuong() const override
     {
         double temp = (luongCB / 26) * soNgayCong;
         return temp + soSP * 150000 + bacKN * 500000;
@@ -261,7 +261,7 @@ public:
     {
         NhanVien::xuat();
         NhanVienKyThuat::xuatRieng();
-        cout << " -Tien luong: " << dinhDangTien(tongLuong()) << endl;
+        cout << " -Tien luong: " << dinhDangTien(tinhLuong()) << endl;
     }
 
     int loai() const { return 2; }
@@ -291,9 +291,9 @@ public:
         NhanVienVanPhong::xuatRieng();
         cout << "[Nhan vien ky thuat]\n";
         NhanVienKyThuat::xuatRieng();
-        cout << " -Tien luong: " << dinhDangTien(tongLuong()) << endl;
+        cout << " -Tien luong: " << dinhDangTien(tinhLuong()) << endl;
     }
-    double tongLuong() const override
+    double tinhLuong() const override
     {
         double temp = (luongCB / 26) * soNgayCong * heSoCV;
         return temp + soSP * 100000.0 + 3000000.0;
@@ -545,12 +545,12 @@ public:
         }
     }
 
-    double tongLuong() const
+    double tinhLuong() const
     {
         double tong = 0.0;
         for (int i = 0; i < soLuong; i++)
         {
-            tong += a[i]->tongLuong();
+            tong += a[i]->tinhLuong();
         }
         return tong;
     }
@@ -562,7 +562,7 @@ public:
         int min_index = 0;
         for (int i = 1; i < soLuong; i++)
         {
-            if (a[min_index]->tongLuong() > a[i]->tongLuong())
+            if (a[min_index]->tinhLuong() > a[i]->tinhLuong())
             {
                 min_index = i;
             }
@@ -589,7 +589,7 @@ public:
         {
             if (a[i]->loai() == l)
             {
-                tong += a[i]->tongLuong();
+                tong += a[i]->tinhLuong();
                 d++;
             }
         }
@@ -603,7 +603,7 @@ public:
             int min_index = i;
             for (int j = i + 1; j < soLuong; j++)
             {
-                if (a[min_index]->tongLuong() < a[j]->tongLuong())
+                if (a[min_index]->tinhLuong() < a[j]->tinhLuong())
                 {
                     min_index = j;
                 }
@@ -740,7 +740,7 @@ void menuDS()
             ds.hienThi();
             break;
         case 3:
-            cout << "Tong luong cua tat ca nhan vien: " << dinhDangTien(ds.tongLuong()) << endl;
+            cout << "Tong luong cua tat ca nhan vien: " << dinhDangTien(ds.tinhLuong()) << endl;
             break;
         case 4:
         {
