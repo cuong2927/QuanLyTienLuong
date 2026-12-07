@@ -91,7 +91,7 @@ public:
         soNgayCong = 0;
         luongCB = 0;
     }
-    NhanVien(string ht, string ma, int ns, int nvl, int nc, double luong)
+    NhanVien(string ht, string ma, int ns, string nvl, int nc, double luong)
     {
         HoTen = ht;
         maNV = ma;
@@ -158,7 +158,7 @@ public:
         gioLamThem = 0.0;
     }
 
-    NhanVienVanPhong(string ht, string ma, int ns, int nvl, int nc, double luong, string pb, double hs, double gio)
+    NhanVienVanPhong(string ht, string ma, int ns, string nvl, int nc, double luong, string pb, double hs, double gio)
         : NhanVien(ht, ma, ns, nvl, nc, luong), phongBan(pb), heSoCV(hs), gioLamThem(gio) {}
 
     NhanVienVanPhong(const NhanVienVanPhong &n)
@@ -166,7 +166,7 @@ public:
 
     ~NhanVienVanPhong() {}
 
-    double tongLuong() const
+    double tongLuong() const override
     {
         double temp = (luongCB / 26) * soNgayCong * heSoCV;
         return temp + gioLamThem * 50000;
@@ -238,7 +238,7 @@ public:
         soSP = 0;
         bacKN = 0;
     }
-    NhanVienKyThuat(string ht, string ma, int ns, int nvl, int nc, double luong, string cn, int sp, int kn)
+    NhanVienKyThuat(string ht, string ma, int ns, string nvl, int nc, double luong, string cn, int sp, int kn)
         : NhanVien(ht, ma, ns, nvl, nc, luong), chuyenNganh(cn), soSP(sp), bacKN(kn) {}
 
     NhanVienKyThuat(const NhanVienKyThuat &n)
@@ -246,7 +246,7 @@ public:
 
     ~NhanVienKyThuat() {}
 
-    double tongLuong() const
+    double tongLuong() const override
     {
         double temp = (luongCB / 26) * soNgayCong;
         return temp + soSP * 150000 + bacKN * 500000;
@@ -271,7 +271,7 @@ class KySuQuanLy : public NhanVienVanPhong, public NhanVienKyThuat
 {
 public:
     KySuQuanLy() {}
-    KySuQuanLy(string ht, string ma, int ns, int nvl, int nc, double luong, string pb, double hs, double gio, string cn, int sp, int kn)
+    KySuQuanLy(string ht, string ma, int ns, string nvl, int nc, double luong, string pb, double hs, double gio, string cn, int sp, int kn)
         : NhanVien(ht, ma, ns, nvl, nc, luong), NhanVienVanPhong(ht, ma, ns, nvl, nc, luong, pb, hs, gio), NhanVienKyThuat(ht, ma, ns, nvl, nc, luong, cn, sp, kn) {}
 
     KySuQuanLy(const KySuQuanLy &b) : NhanVien(b), NhanVienVanPhong(b), NhanVienKyThuat(b) {}
@@ -293,7 +293,7 @@ public:
         NhanVienKyThuat::xuatRieng();
         cout << " -Tien luong: " << dinhDangTien(tongLuong()) << endl;
     }
-    double tongLuong() const
+    double tongLuong() const override
     {
         double temp = (luongCB / 26) * soNgayCong * heSoCV;
         return temp + soSP * 100000.0 + 3000000.0;
@@ -314,7 +314,7 @@ void nhapds(T a[], int n)
 {
     for (int i = 0; i < n; i++)
     {
-        cout << "---Nhan vien thu " << i + 1 << " ---\n";
+        cout << "\n---Nhan vien thu " << i + 1 << " ---\n";
         a[i].nhap();
     }
 }
@@ -323,7 +323,7 @@ void inds(T a[], int &n)
 {
     for (int i = 0; i < n; i++)
     {
-        cout << "---[" << i + 1 << "]---\n";
+        cout << "\n---[" << i + 1 << "]---\n";
         a[i].xuat();
     }
 }
@@ -358,7 +358,7 @@ int demPB(T a[], int n, string pb)
 template <class T>
 void chen(T *&a, int &n, int vitri)
 {
-    if (vitri < 0 || vitri > n)
+    if (vitri < 0 || vitri > n + 1)
     {
         cout << "Vi tri chen khong hop le!\n";
         return;
@@ -467,8 +467,8 @@ public:
     void chenNV()
     {
 
-        int pos = docSoNguyen("Nhap vi tri can chen: ", 0);
-        chen(ds, n, pos);
+        int pos = docSoNguyen("Nhap vi tri can chen(>1): ", 1);
+        chen(ds, n, pos - 1);
     }
 
     void tong()
@@ -683,12 +683,12 @@ void menuNhanSu()
 void menuDS()
 {
     DanhSach<NhanVien *> ds;
-    NhanVien *nv1 = new NhanVienVanPhong("Nguyen Van An", "NV01", 1995, 2020, 24, 10000000, "Nhan su", 1.2, 5);
-    NhanVien *nv2 = new NhanVienVanPhong("Tran Thi Binh", "NV02", 1998, 2021, 26, 10000000, "Ke toan", 1.1, 3);
-    NhanVien *nv3 = new NhanVienKyThuat("Le Van Cuong", "NV03", 1994, 2019, 25, 11000000, "Co khi", 12, 3);
-    NhanVien *nv4 = new NhanVienKyThuat("Pham Minh Duc", "NV04", 1999, 2022, 22, 11000000, "Dien tu", 8, 2);
-    NhanVien *nv5 = new KySuQuanLy("Hoang Thi Hoa", "NV05", 1991, 2018, 26, 15000000, "Ky thuat", 1.5, 4, "Tu dong hoa", 10, 4);
-    NhanVien *nv6 = new KySuQuanLy("Do Quang Khai", "NV06", 1992, 2018, 25, 15000000, "San xuat", 1.4, 2, "Co dien tu", 15, 4);
+    NhanVien *nv1 = new NhanVienVanPhong("Nguyen Van An", "NV01", 1995, "21/03/1996", 24, 10000000, "Nhan su", 1.2, 5);
+    NhanVien *nv2 = new NhanVienVanPhong("Tran Thi Binh", "NV02", 1998, "25/07/2007", 26, 10000000, "Ke toan", 1.1, 3);
+    NhanVien *nv3 = new NhanVienKyThuat("Le Van Cuong", "NV03", 1994, "29/09/2007", 25, 11000000, "Co khi", 12, 3);
+    NhanVien *nv4 = new NhanVienKyThuat("Pham Minh Duc", "NV04", 1999, "28/12/2007", 22, 11000000, "Dien tu", 8, 2);
+    NhanVien *nv5 = new KySuQuanLy("Hoang Thi Hoa", "NV05", 1991, "03/07/2007", 26, 15000000, "Ky thuat", 1.5, 4, "Tu dong hoa", 10, 4);
+    NhanVien *nv6 = new KySuQuanLy("Do Quang Khai", "NV06", 1992, "16/12/2007", 25, 15000000, "San xuat", 1.4, 2, "Co dien tu", 15, 4);
 
     ds.them(nv1);
     ds.them(nv2);
@@ -785,8 +785,8 @@ int main()
     do
     {
         cout << "+================ CHUONG TRINH QUAN LY TIEN LUONG ===============+\n";
-        cout << "|1. Cau 8a - Quan ly Phong Nhan Su                               |\n";
-        cout << "|2. Cau 8b - Quan ly Danh Sach da hinh (3 loai nhan vien)        |\n";
+        cout << "|1. Cau 8a - Quan ly phong nhan su                               |\n";
+        cout << "|2. Cau 8b - Quan ly nhan vien (3 loai nhan vien)                |\n";
         cout << "|0. Thoat chuong trinh                                           |\n";
         cout << "+================================================================+\n";
         chon = docSoNguyen("Chon chuc nang: ", 0, 2);
